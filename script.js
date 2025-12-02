@@ -74,6 +74,10 @@ function updateCartUI() {
       .map(
         (item) => `
             <div class="cart-item">
+                <!-- Added product image to cart item -->
+                <div class="cart-item-image">
+                    <img src="${item.image}" alt="${item.name}">
+                </div>
                 <div class="cart-item-info">
                     <div class="cart-item-name">${item.name}</div>
                     <div class="cart-item-price">$${item.price.toLocaleString("es-AR")}</div>
@@ -82,8 +86,9 @@ function updateCartUI() {
                         <span>${item.quantity}</span>
                         <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
                     </div>
+                    <!-- Made delete button a subtle link instead of prominent button -->
+                    <a href="#" class="remove-link" onclick="removeFromCart(${item.id}); return false;">Eliminar</a>
                 </div>
-                <button class="remove-btn" onclick="removeFromCart(${item.id})">Eliminar</button>
             </div>
         `,
       )
@@ -199,54 +204,54 @@ const contactForm = document.getElementById("contactoForm") // Usamos el ID del 
 const statusMessage = document.getElementById("statusMessage") // El div para mensajes de estado
 
 // La URL de Make: ¡REEMPLAZA ESTO CON TU URL REAL!
-const WEBHOOK_URL = 'https://hook.eu2.make.com/2ff6y5nvu6gnfes9rqriffmqd7wn1lb9'; 
+const WEBHOOK_URL = "https://hook.eu2.make.com/2ff6y5nvu6gnfes9rqriffmqd7wn1lb9"
 
 if (contactForm) {
-    contactForm.addEventListener("submit", (e) => {
-        e.preventDefault(); // Detiene el envío normal de HTML
+  contactForm.addEventListener("submit", (e) => {
+    e.preventDefault() // Detiene el envío normal de HTML
 
-        if (statusMessage) {
-            statusMessage.textContent = 'Enviando...';
-            statusMessage.style.color = '#007bff'; // Color de carga
+    if (statusMessage) {
+      statusMessage.textContent = "Enviando..."
+      statusMessage.style.color = "#007bff" // Color de carga
+    }
+
+    // 1. Recolectar los datos del formulario (usando los IDs que definimos)
+    const data = {
+      nombre: document.getElementById("nombre").value,
+      email: document.getElementById("email").value,
+      mensaje: document.getElementById("mensaje").value,
+    }
+
+    // 2. Enviar los datos a Make usando la API Fetch
+    fetch(WEBHOOK_URL, {
+      method: "POST",
+      body: JSON.stringify(data), // Envía los datos como JSON
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => {
+        if (response.ok) {
+          // Éxito: Make ha aceptado la solicitud
+          if (statusMessage) {
+            statusMessage.textContent = "¡Mensaje enviado con éxito!"
+            statusMessage.style.color = "green"
+          }
+          contactForm.reset() // Limpia los campos
+        } else {
+          // Error de servidor
+          throw new Error("Error al conectar con el Webhook.")
         }
-
-        // 1. Recolectar los datos del formulario (usando los IDs que definimos)
-        const data = {
-            nombre: document.getElementById('nombre').value,
-            email: document.getElementById('email').value,
-            mensaje: document.getElementById('mensaje').value
-        };
-        
-        // 2. Enviar los datos a Make usando la API Fetch
-        fetch(WEBHOOK_URL, {
-            method: 'POST',
-            body: JSON.stringify(data), // Envía los datos como JSON
-            headers: {
-                'Content-Type': 'application/json' 
-            }
-        })
-        .then(response => {
-            if (response.ok) {
-                // Éxito: Make ha aceptado la solicitud
-                if (statusMessage) {
-                    statusMessage.textContent = '¡Mensaje enviado con éxito!';
-                    statusMessage.style.color = 'green';
-                }
-                contactForm.reset(); // Limpia los campos
-            } else {
-                // Error de servidor
-                throw new Error('Error al conectar con el Webhook.');
-            }
-        })
-        .catch(error => {
-            // Error de red o código
-            console.error('Error al enviar a Make:', error);
-            if (statusMessage) {
-                statusMessage.textContent = 'Error al enviar. Por favor, inténtalo más tarde.';
-                statusMessage.style.color = 'red';
-            }
-        });
-    });
+      })
+      .catch((error) => {
+        // Error de red o código
+        console.error("Error al enviar a Make:", error)
+        if (statusMessage) {
+          statusMessage.textContent = "Error al enviar. Por favor, inténtalo más tarde."
+          statusMessage.style.color = "red"
+        }
+      })
+  })
 }
 // Smooth scroll
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
